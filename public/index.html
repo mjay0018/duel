@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Duel Boxing - Multiplayer Boxing Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.85.2/dist/phaser.min.js"></script>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="container">
+            <h1>🥊 Duel Boxing</h1>
+            <div id="login-form">
+                <h2>Login</h2>
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button id="login-btn">Login</button>
+                <p>Don't have an account? <a href="#" id="show-register">Register</a></p>
+                <div id="login-error" class="error"></div>
+            </div>
+            <div id="register-form" style="display: none;">
+                <h2>Register</h2>
+                <input type="text" id="register-username" placeholder="Username" required>
+                <input type="email" id="register-email" placeholder="Email" required>
+                <input type="password" id="register-password" placeholder="Password" required>
+                <button id="register-btn">Register</button>
+                <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+                <div id="register-error" class="error"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="menu-screen" class="screen">
+        <div class="container">
+            <h1>🥊 Duel Boxing</h1>
+            <div class="user-info">
+                <p>Welcome, <span id="username-display"></span>!</p>
+                <p>Coins: <span id="coins-display">0</span></p>
+                <p>Wins: <span id="wins-display">0</span> | Losses: <span id="losses-display">0</span></p>
+            </div>
+            <div class="menu-buttons">
+                <button id="avatar-btn">My Avatar</button>
+                <button id="shop-btn">Shop</button>
+                <button id="play-btn">Find Match</button>
+                <button id="stats-btn">Statistics</button>
+                <button id="logout-btn">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar Screen -->
+    <div id="avatar-screen" class="screen">
+        <div class="container">
+            <h2>My Avatar</h2>
+            <div id="avatar-list"></div>
+            <button id="create-avatar-btn">Create New Avatar</button>
+            <button id="back-to-menu-btn">Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- Create Avatar Screen -->
+    <div id="create-avatar-screen" class="screen">
+        <div class="container">
+            <h2>Create Avatar</h2>
+            <input type="text" id="avatar-name" placeholder="Avatar Name" maxlength="20">
+            <div class="avatar-customization">
+                <label>Skin Color: <input type="color" id="skin-color" value="#FDBCB4"></label>
+                <label>Hair Color: <input type="color" id="hair-color" value="#000000"></label>
+                <label>Outfit Color: <input type="color" id="outfit-color" value="#FF0000"></label>
+            </div>
+            <div id="avatar-preview"></div>
+            <button id="save-avatar-btn">Create Avatar</button>
+            <button id="cancel-avatar-btn">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Avatar Details Screen -->
+    <div id="avatar-details-screen" class="screen">
+        <div class="container">
+            <h2 id="avatar-details-name"></h2>
+            <div id="avatar-details-preview"></div>
+            <div class="avatar-stats">
+                <h3>Stats</h3>
+                <div class="stat-row">
+                    <span>Strength: <span id="stat-strength">10</span></span>
+                    <button class="upgrade-btn" data-stat="strength">Upgrade (+1)</button>
+                </div>
+                <div class="stat-row">
+                    <span>Speed: <span id="stat-speed">10</span></span>
+                    <button class="upgrade-btn" data-stat="speed">Upgrade (+1)</button>
+                </div>
+                <div class="stat-row">
+                    <span>Defense: <span id="stat-defense">10</span></span>
+                    <button class="upgrade-btn" data-stat="defense">Upgrade (+1)</button>
+                </div>
+                <div class="stat-row">
+                    <span>Stamina: <span id="stat-stamina">10</span></span>
+                    <button class="upgrade-btn" data-stat="stamina">Upgrade (+1)</button>
+                </div>
+            </div>
+            <button id="activate-avatar-btn">Activate Avatar</button>
+            <button id="back-to-avatars-btn">Back</button>
+        </div>
+    </div>
+
+    <!-- Shop Screen -->
+    <div id="shop-screen" class="screen">
+        <div class="container">
+            <h2>Coin Shop</h2>
+            <p>Your Coins: <span id="shop-coins-display">0</span></p>
+            <div id="coin-packages"></div>
+            <button id="back-to-menu-from-shop-btn">Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- Matchmaking Screen -->
+    <div id="matchmaking-screen" class="screen">
+        <div class="container">
+            <h2>Finding Opponent...</h2>
+            <div class="loading-spinner"></div>
+            <p id="matchmaking-status">Searching for players...</p>
+            <button id="cancel-matchmaking-btn">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div id="game-container"></div>
+        <div class="game-ui">
+            <div class="health-bar-container">
+                <div class="health-label">Your Health</div>
+                <div class="health-bar">
+                    <div id="player-health" class="health-fill"></div>
+                </div>
+                <div class="stamina-label">Stamina</div>
+                <div class="stamina-bar">
+                    <div id="player-stamina" class="stamina-fill"></div>
+                </div>
+            </div>
+            <div class="opponent-health-bar-container">
+                <div class="health-label">Opponent Health</div>
+                <div class="health-bar">
+                    <div id="opponent-health" class="health-fill"></div>
+                </div>
+            </div>
+            <div class="game-controls">
+                <button class="action-btn" data-action="punch">👊 Punch</button>
+                <button class="action-btn" data-action="kick">🦵 Kick</button>
+                <button class="action-btn" data-action="block">🛡️ Block</button>
+                <button class="action-btn" data-action="dodge">💨 Dodge</button>
+            </div>
+            <div id="round-info">Round 1</div>
+        </div>
+    </div>
+
+    <!-- Game End Screen -->
+    <div id="game-end-screen" class="screen">
+        <div class="container">
+            <h2 id="game-result-title"></h2>
+            <p id="game-result-message"></p>
+            <p>Coins Earned: <span id="coins-earned">0</span></p>
+            <button id="play-again-btn">Play Again</button>
+            <button id="back-to-menu-from-game-btn">Back to Menu</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
+

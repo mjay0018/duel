@@ -1,0 +1,29 @@
+{
+  "name": "duel-boxing-game",
+  "version": "1.0.0",
+  "description": "Multiplayer boxing game with avatars, coins, and payments",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "build": "echo 'No build step required'"
+  },
+  "keywords": ["boxing", "game", "multiplayer", "phaser3"],
+  "author": "Hasith Senevirathne",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongoose": "^8.0.3",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "socket.io": "^4.6.1",
+    "stripe": "^14.7.0",
+    "express-validator": "^7.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
+
