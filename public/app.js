@@ -261,6 +261,9 @@ function showAvatarDetails(avatar) {
     document.getElementById('stat-defense').textContent = avatar.stats.defense;
     document.getElementById('stat-stamina').textContent = avatar.stats.stamina;
 
+    // Render avatar preview
+    renderAvatarPreview('avatar-details-preview', avatar.appearance);
+
     // Update upgrade buttons
     document.querySelectorAll('.upgrade-btn').forEach(btn => {
         btn.onclick = () => upgradeStat(btn.dataset.stat);
@@ -493,7 +496,15 @@ function startGame(gameId, opponent) {
     if (!window.gameInstance) {
         window.gameInstance = new Phaser.Game(gameConfig);
     }
-    window.gameScene.setOpponent(opponent);
+    // Wait for scene to be ready before setting opponent
+    const waitForScene = () => {
+        if (window.gameScene) {
+            window.gameScene.setOpponent(opponent);
+        } else {
+            setTimeout(waitForScene, 100);
+        }
+    };
+    waitForScene();
 }
 
 function showGameEndScreen(data) {
@@ -524,11 +535,76 @@ function showStats() {
     alert(`Wins: ${currentUser?.wins || 0}\nLosses: ${currentUser?.losses || 0}\nTotal Games: ${currentUser?.totalGames || 0}`);
 }
 
+// Avatar Rendering
+function renderAvatarPreview(containerId, appearance) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const skinColor = appearance?.skinColor || '#FDBCB4';
+    const hairColor = appearance?.hairColor || '#000000';
+    const outfitColor = appearance?.outfitColor || '#FF0000';
+
+    container.innerHTML = `
+        <svg viewBox="0 0 100 140" width="100%" height="100%" style="max-width: 150px; max-height: 200px;">
+            <!-- Hair -->
+            <ellipse cx="50" cy="25" rx="22" ry="15" fill="${hairColor}"/>
+            <!-- Head -->
+            <ellipse cx="50" cy="35" rx="18" ry="20" fill="${skinColor}"/>
+            <!-- Eyes -->
+            <circle cx="43" cy="32" r="3" fill="#000"/>
+            <circle cx="57" cy="32" r="3" fill="#000"/>
+            <!-- Mouth -->
+            <path d="M 44 42 Q 50 46 56 42" stroke="#000" stroke-width="2" fill="none"/>
+            <!-- Body (tank top) -->
+            <path d="M 32 55 L 32 95 L 68 95 L 68 55 Q 50 50 32 55" fill="${outfitColor}"/>
+            <!-- Neck -->
+            <rect x="44" y="52" width="12" height="8" fill="${skinColor}"/>
+            <!-- Arms -->
+            <rect x="18" y="58" width="14" height="35" rx="7" fill="${skinColor}"/>
+            <rect x="68" y="58" width="14" height="35" rx="7" fill="${skinColor}"/>
+            <!-- Boxing Gloves -->
+            <circle cx="25" cy="98" r="12" fill="#CC0000"/>
+            <circle cx="75" cy="98" r="12" fill="#CC0000"/>
+            <!-- Shorts -->
+            <rect x="35" y="95" width="30" height="20" fill="${outfitColor}" opacity="0.8"/>
+            <!-- Legs -->
+            <rect x="35" y="115" width="12" height="25" rx="4" fill="${skinColor}"/>
+            <rect x="53" y="115" width="12" height="25" rx="4" fill="${skinColor}"/>
+        </svg>
+    `;
+}
+
+function setupAvatarPreviewListeners() {
+    const skinColor = document.getElementById('skin-color');
+    const hairColor = document.getElementById('hair-color');
+    const outfitColor = document.getElementById('outfit-color');
+
+    const updatePreview = () => {
+        renderAvatarPreview('avatar-preview', {
+            skinColor: skinColor.value,
+            hairColor: hairColor.value,
+            outfitColor: outfitColor.value
+        });
+    };
+
+    skinColor?.addEventListener('input', updatePreview);
+    hairColor?.addEventListener('input', updatePreview);
+    outfitColor?.addEventListener('input', updatePreview);
+
+    // Initial render
+    updatePreview();
+}
+
 // Utility
 function showScreen(screenId) {
     document.querySelectorAll('.screen').forEach(screen => {
         screen.classList.remove('active');
     });
     document.getElementById(screenId).classList.add('active');
+
+    // Render avatar preview when showing create screen
+    if (screenId === 'create-avatar-screen') {
+        setupAvatarPreviewListeners();
+    }
 }
 

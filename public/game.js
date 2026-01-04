@@ -1,19 +1,3 @@
-// Phaser Game Configuration
-const gameConfig = {
-    type: Phaser.AUTO,
-    width: window.innerWidth,
-    height: window.innerHeight,
-    parent: 'game-container',
-    physics: {
-        default: 'arcade',
-        arcade: {
-            gravity: { y: 300 },
-            debug: false
-        }
-    },
-    scene: BoxingGameScene
-};
-
 // Boxing Game Scene
 class BoxingGameScene extends Phaser.Scene {
     constructor() {
@@ -221,4 +205,20 @@ class BoxingGameScene extends Phaser.Scene {
         this.cameras.main.setViewport(0, 0, width, height);
     }
 }
+
+// Phaser Game Configuration (must be after class definition)
+const gameConfig = {
+    type: Phaser.AUTO,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    parent: 'game-container',
+    physics: {
+        default: 'arcade',
+        arcade: {
+            gravity: { y: 300 },
+            debug: false
+        }
+    },
+    scene: BoxingGameScene
+};
 
